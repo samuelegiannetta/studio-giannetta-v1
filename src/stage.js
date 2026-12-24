@@ -4,11 +4,12 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { U, buildHouse, buildCloud, buildTerrain, buildParcels, buildStation, buildPole, buildSurroundings, height } from "./casa.js";
 
 const LITE = matchMedia("(max-width: 820px), (hover: none)").matches;
+const PHONE = matchMedia("(max-width: 760px), (max-aspect-ratio: 9/10) and (hover: none)");
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rad = THREE.MathUtils.degToRad, clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
 const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
-/* az/el/d: camera attorno al bersaglio t. ox/oy: dove cade il soggetto nel riquadro (schermo largo), my: sul telefono. */
+/* az/el/d: camera attorno al bersaglio t. ox/oy: dove cade il soggetto nel riquadro (schermo largo). my: in una finestra alta e stretta sul computer; su telefono e tablet decide place(). */
 const base = { split: 20, pts: 0, roof: 0, roofVis: 1, up: 0, ver: 1, verRed: 0, dem: 0, thermal: 0, contour: 1, parcel: 0, laser: 0, night: 0, around: 0, tools: 1, sun: 1, reach: 44, md: 1.5, my: .265 };
 const V = [
   { az: 33, el: 13, d: 38, t: [.6, 3.7, 0], ox: .2, oy: .03, split: .7, pts: 1, laser: 1, bg: 0x1f5443, ground: 0x2b6652, line: 0x6fb096 },
@@ -69,14 +70,60 @@ export function initStage({ canvas, getView, labels, onReady }) {
   const cPlaster = new THREE.Color(0xf1efe8), cRed = new THREE.Color(0xdc3a22), cPart = new THREE.Color();
   const cPlasterAround = new THREE.Color(0xe9ece4), tmp = new THREE.Vector3(), target = new THREE.Vector3();
 
+  let goals = [];                                              // telefono: punto d'arrivo della casa per ogni vista
   function resize() {
     w = canvas.clientWidth; h = canvas.clientHeight; if (!w || !h) return;
-    renderer.setSize(w, h, false); camera.aspect = w / h;
+    renderer.setSize(w, h, false); camera.aspect = w / h; goals = [];
   }
   new ResizeObserver(resize).observe(canvas); resize();
 
+  /* --- telefono: la casa sta subito sotto il testo, qualunque sia la sua altezza ---
+     Ogni vista ha un punto d'arrivo fisso, solve(); tra due viste place() ci va in linea diretta, senza rimbalzi. */
+  const copies = [...document.querySelectorAll(".step .copy")], closing = document.querySelector("#preventivo"), probe = new THREE.PerspectiveCamera(), spots = [], aim = new THREE.Vector3(), aimLabel = new THREE.Vector3(), heart = new THREE.Vector3(0, 3.3, 0);
+  let under = [], closeH = 0;
+  const measure = () => { under = copies.map((e) => e.offsetHeight); under.push(76); closeH = parseFloat(getComputedStyle(closing).paddingTop); };
+  const ro = new ResizeObserver(measure); copies.forEach((e) => ro.observe(e)); ro.observe(closing); measure();
+  const spot = (n, x, y, z) => (spots[n] ||= new THREE.Vector3()).set(x, y, z);
+  const far = (d, md, nn) => d * md * clamp(.62 / (w / h), .9, 1.35) * (1 + nn * .34);
+  const aimAt = (out, t, up, nn) => { out.copy(t); out.x = lerp(out.x, 1, .5) + nn * 3.4; out.y += up * .72; return out; };
+  const yOf = (q) => (-tmp.copy(q).project(probe).y * .5 + .5) * h;
+  // sagoma della casa (tetto, veranda, tettoia, volume nuovo, confine) vista da una certa camera: riga più alta e più bassa in pixel
+  function outline(v, D, at) {
+    let n = 0;
+    const top = 6.6 + v.up, ridge = lerp(top, 9.1 + v.lift, v.sil), back = -4.2 - (w > 600 ? 7 : 5.2) * v.parcel, front = 4.4 + 2.2 * v.dem;
+    for (const x of [-5.7, 5.7]) { spot(n++, x, 0, back); spot(n++, x, 0, front); spot(n++, x, top, -4.4); spot(n++, x, top, 4.4); spot(n++, x, ridge, 0); }
+    spot(n++, 2.6, ridge + .6 * v.sil, -1.5); spot(n++, 8.7, 0, 1.9); spot(n++, 5.7 + 8.6 * v.nn, 0, .4); spot(n++, 5.7 + 5.9 * v.nn, 5.8 * v.nn, -2.6);
+    look(v, D, at);
+    let y0 = 1e9, y1 = -1e9; for (const q of spots) { const y = yOf(q); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return [y0, y1];
+  }
+  function look(v, D, at) {
+    const az = rad(v.az), el = rad(v.el);
+    probe.fov = camera.fov; probe.aspect = w / h; probe.near = camera.near; probe.far = camera.far; probe.updateProjectionMatrix();
+    probe.position.set(at.x + D * Math.sin(az) * Math.cos(el), at.y + D * Math.sin(el), at.z + D * Math.cos(az) * Math.cos(el)); probe.lookAt(at); probe.updateMatrixWorld();
+  }
+  function solve(j, k) {
+    const v = V[j], x = j === 4 ? ex : { up: 0, roof: 0, neu: 0 }, o = { az: v.az, el: v.el, up: x.up, lift: x.roof, sil: v.roofVis, parcel: v.parcel, dem: v.dem, nn: x.neu };
+    const at = aimAt(aim, tmp.set(...v.t), x.up, x.neu), D = far(v.d, v.md, x.neu), free = Math.max(90, (j === 6 ? closeH : innerHeight) - under[j] - 40);
+    let room = 1, tip = 0, mid = 0, slack = 0;
+    for (let r = 0; r < 3; r++) {
+      const [y0, y1] = outline(o, D * room, at); tip = 0; mid = yOf(heart) - y0;                                        // tip: quanto le etichette sporgono sopra la casa
+      for (const l of labels) if (l.view === j && (!l.title || l.title === title)) { tmp.set(...l.at); if (l.lift) tmp.y += x.up; tip = Math.max(tip, y0 - yOf(aimLabel.copy(tmp)) + 64); }
+      slack = Math.max(0, free - (y1 - y0 + tip));                                               // spazio che avanza: quasi metà sopra la casa, il resto sotto
+      const next = clamp(room * (y1 - y0 + tip) / free, 1, 1.6); if (r === 2 || Math.abs(next - room) < .004) break; room = next;
+    }
+    const g = { room, y: under[j] + 22 + tip + mid + (j === 6 ? 0 : slack * .45) }, was = goals[j];
+    return (goals[j] = was ? { room: lerp(was.room, room, k), y: lerp(was.y, g.y, k) } : g);  // cambiando scheda ci si sposta con calma
+  }
+  function place(d, k) {
+    const { i, f } = s.at, A = solve(i, k), B = solve(i + 1, k), D = d * lerp(A.room, B.room, f);
+    look(s, D, target);                                          // il centro della casa va da un arrivo all'altro in linea retta
+    return { d: D, oy: (lerp(A.y, B.y, f) - yOf(heart)) / h };
+  }
+
   function mixState() {
     const i = clamp(Math.floor(p), 0, V.length - 2), f = smooth(clamp(p - i, 0, 1)), a = V[i], b = V[i + 1];
+    s.at = { i, f };
     for (const k of NUM) s[k] = lerp(a[k], b[k], f);
     s.t.set(lerp(a.t[0], b.t[0], f), lerp(a.t[1], b.t[1], f), lerp(a.t[2], b.t[2], f));
     for (const k of ["bg", "ground", "line"]) s[k].copy(a.c[k]).lerp(b.c[k], f);
@@ -134,11 +181,12 @@ export function initStage({ canvas, getView, labels, onReady }) {
     ptr.sx += (ptr.x - ptr.sx) * k * .5; ptr.sy += (ptr.y - ptr.sy) * k * .5;
     const free = s.el > 60 ? 0 : 1;
     const az = rad(s.az + (free ? ptr.sx * 3.5 : 0)) + yaw * (s.el > 60 ? .25 : 1) - (1 - smooth(intro)) * .55, el = rad(clamp(s.el - ptr.sy * 1.6 * free, 4, 86));
-    const d = s.d * (tall ? s.md * clamp(.62 / (w / h), .9, 1.35) : mid ? 1.25 : 1) * (1 + (1 - smooth(intro)) * .12) * (1 + nn * (tall ? .34 : .14));
+    let d = s.d * (tall ? s.md * clamp(.62 / (w / h), .9, 1.35) : mid ? 1.25 : 1) * (1 + (1 - smooth(intro)) * .12) * (1 + nn * (tall ? .34 : .14));
     target.copy(s.t); if (tall) target.x = lerp(target.x, 1, .5); target.y += ex.up * on * .72; target.x += nn * (tall ? 3.4 : 2.6);
+    const fit = tall && PHONE.matches ? place(d, k) : null; if (fit) d = fit.d;
     camera.position.set(target.x + d * Math.sin(az) * Math.cos(el), target.y + d * Math.sin(el), target.z + d * Math.cos(az) * Math.cos(el));
     camera.lookAt(target);
-    const ox = tall ? 0 : s.ox * (mid ? .9 : 1), oy = tall ? s.my : s.oy;
+    const ox = tall ? 0 : s.ox * (mid ? .9 : 1), oy = fit ? fit.oy : tall ? s.my : s.oy;
     camera.setViewOffset(w, h, -ox * w, -oy * h, w, h);
     camera.updateMatrixWorld();
 
@@ -182,9 +230,9 @@ export function initStage({ canvas, getView, labels, onReady }) {
     if (raw < 200) { acc += raw; if (++n === 80) { const fps = 1000 / (acc / n); api.fps = fps; if (fps < 40 && dpr > 1) { dpr = Math.max(1, dpr - .35); renderer.setPixelRatio(dpr); resize(); } n = 0; acc = 0; } }
   }
   const api = {
-    fps: 0, renderer, get p() { return p; }, get yaw() { return yaw; },
+    fps: 0, renderer, camera, get p() { return p; }, get yaw() { return yaw; },
     setTitle(v) { title = v; }, setClass(v) { cls = v; },
-    snap() { p = getView() ?? p; intro = 1; Object.assign(ex, { roof: title === "cila" ? 5.6 : 0, up: title === "cila" ? 3.1 : 0, part: +(title === "cila"), wall: +(title === "scia"), neu: +(title === "permesso") }); clsNow = cls; apply(.016, T0 += .016); renderer.render(scene, camera); },
+    snap() { p = getView() ?? p; intro = 1; goals = []; Object.assign(ex, { roof: title === "cila" ? 5.6 : 0, up: title === "cila" ? 3.1 : 0, part: +(title === "cila"), wall: +(title === "scia"), neu: +(title === "permesso") }); clsNow = cls; apply(.016, T0 += .016); renderer.render(scene, camera); },
   };
   renderer.setAnimationLoop(tick);
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); document.body.classList.replace("has3d", "no3d"); });
