@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geometra a Padova: la tua casa, misurata e in regola | Studio Giannetta</title>
+<meta name="description" content="Studio Geometra Giannetta a Padova: pratiche edilizie, sanatorie, catasto, APE da 130 €, perizie e rilievi. Un solo referente, preventivo senza impegno.">
+<meta name="theme-color" content="#1f5443">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Studio Geometra Giannetta, Padova">
+<meta property="og:description" content="La tua casa, misurata e in regola. Pratiche edilizie, catasto, sanatorie e APE.">
+<meta property="og:image" content="https://samuelegiannetta.github.io/studio-giannetta-v1/img/poster.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5443'/%3E%3Cpath d='M6 16 16 7l10 9v9H6z' fill='none' stroke='%23fdfefd' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="dist/main.js"></script>
+</head>
+<body class="wait3d">
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+
+<div class="scene" aria-hidden="true">
+  <img class="poster" src="img/poster.webp" width="1600" height="1000" alt="" fetchpriority="high">
+  <canvas id="stage"></canvas>
+  <span class="tag" data-view="1" data-at="11.4,4.6,11.6"><span>Stazione totale</span></span>
+  <span class="tag" data-view="1" data-at="4.6,3.5,8.8"><span>Prisma</span></span>
+  <span class="tag" data-view="1" data-at="-3.5,8.9,0"><span>Colmo +8,75</span></span>
+  <span class="tag" data-view="2" data-at="3.5,0,9.5"><span>Confine di proprietà</span></span>
+  <span class="tag" data-view="2" data-at="6.8,3,-.4"><span>Veranda da accatastare</span></span>
+  <span class="tag" data-view="3" data-at="6.9,3.3,-.4"><span>Veranda aggiunta</span></span>
+  <span class="tag" data-view="3" data-at="-3.4,3,5.6"><span>Tettoia demolita</span></span>
+  <span class="tag" data-view="4" data-title="cila" data-lift data-at="1.4,6.7,3.4"><span>Tramezzi spostati</span></span>
+  <span class="tag" data-view="4" data-title="scia" data-at="-1.6,6.5,4"><span>Muri portanti e facciata</span></span>
+  <span class="tag" data-view="4" data-title="permesso" data-at="11.6,5.9,-2.6"><span>Volume nuovo</span></span>
+</div>
+
+<header class="nav" data-on="dark">
+  <a class="logo" href="#contenuto" aria-label="Studio Geometra Giannetta, inizio pagina">Studio Geometra<b>Giannetta</b></a>
+  <nav aria-label="Principale">
+    <a href="#servizi">Servizi</a>
+    <a href="#cantieri">Cantieri</a>
+    <a href="#studio">Lo studio</a>
+    <a href="#domande">Domande</a>
+  </nav>
+  <a class="btn" href="#preventivo">Preventivo</a>
+</header>
+
+<main id="contenuto">
+  <section id="casa" data-tone="dark" data-spin aria-label="La stessa casa, vista in sei modi">
+    <div class="step dark hero"><div class="copy">
+      <h1>La tua casa, misurata e in regola.</h1>
+      <p class="lead">Geometra a Padova per pratiche edilizie, catasto, sanatorie e APE. Un solo referente, dal sopralluogo alla consegna.</p>
+      <p class="actions"><a class="btn big" href="#preventivo">Richiedi un preventivo</a><a class="tel" href="tel:+393494520171">349 452 0171</a></p>
+    </div></div>
+
+    <div class="step dark"><div class="copy">
+      <h2>Prima la misuriamo.</h2>
+      <p>Punti, quote, confini. Con la strumentazione topografica il terreno e l’edificio diventano numeri verificabili, su carta, in CAD o in un modello 3D.</p>
+      <p class="does">Rilievi plano-altimetrici, riconfinamenti, tracciamenti</p>
+      <a class="go" href="#preventivo" data-service="Topografia">Richiedi un rilievo</a>
+    </div></div>
+
+    <div class="step light"><div class="copy">
+      <h2>Poi vediamo cosa risulta al catasto.</h2>
+      <p>Planimetria, intestazione, rendita, confini. Prima del rogito controlliamo che le carte raccontino la casa vera, e correggiamo quello che non torna.</p>
+      <p class="does">Accatastamenti, variazioni, frazionamenti, volture, visure</p>
+      <a class="go" href="#preventivo" data-service="Catasto">Controlla il tuo immobile</a>
+    </div></div>
+
+    <div class="step light flip"><div class="copy">
+      <h2>Se qualcosa non torna, si sana.</h2>
+      <p>Una veranda mai dichiarata, una tettoia che non c’è più. Mettiamo a confronto quello che è autorizzato e quello che esiste, poi depositiamo la sanatoria in Comune.</p>
+      <ul class="key"><li><i class="y"></i>Giallo: demolito</li><li><i class="r"></i>Rosso: costruito</li></ul>
+      <a class="go" href="#preventivo" data-service="Sanatoria">Chiedi una verifica</a>
+    </div></div>
+
+    <div class="step light"><div class="copy">
+      <h2>Vuoi cambiarla? Serve il titolo giusto.</h2>
+      <div class="titles keep">
+        <div role="tablist" aria-label="Titolo edilizio">
+          <button role="tab" id="t1" aria-controls="p1" aria-selected="true" data-pick="cila">CILA</button>
+          <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" data-pick="scia">SCIA</button>
+          <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1" data-pick="permesso">Permesso di costruire</button>
+        </div>
+        <div role="tabpanel" id="p1" aria-labelledby="t1"><p>Sposti un tramezzo, apri una porta, fai manutenzione straordinaria senza toccare la struttura. Si può iniziare il giorno dopo la presentazione.</p></div>
+        <div role="tabpanel" id="p2" aria-labelledby="t2" hidden><p>Tocchi i muri portanti o la facciata. Serve un direttore dei lavori e l’ufficio tecnico ha 30 giorni per verificare.</p></div>
+        <div role="tabpanel" id="p3" aria-labelledby="t3" hidden><p>Costruisci da zero, oppure demolisci e ricostruisci. Il Comune risponde entro 60 giorni.</p></div>
+      </div>
+      <a class="go" href="#preventivo" data-service="Pratica edilizia">Raccontaci il progetto</a>
+    </div></div>
+
+    <div class="step dark flip"><div class="copy">
+      <h2>E l’energia che perde si vede.</h2>
+      <p>Sposta il cursore: dalla classe A4, molto rara, alla G, la più diffusa.</p>
+      <div class="energy keep"><label for="classe">Classe energetica</label><output id="classe-out" for="classe">F</output><input id="classe" type="range" min="0" max="9" step="1" value="8"></div>
+      <p class="does">APE da 130 €, pronta in media in 2 giorni lavorativi dal sopralluogo, in tutto il Veneto</p>
+      <a class="go" href="#preventivo" data-service="APE">Chiedi l’APE</a>
+    </div></div>
+  </section>
+
+  <section class="solid services" id="servizi" data-tone="light"><div class="wrap">
+    <h2>Tutto quello che serve a un immobile, in un solo studio.</h2>
+    <ul>
+      <li><a href="#preventivo" data-service="Pratica edilizia"><h3>Pratiche edilizie</h3><p>CILA, SCIA, permesso di costruire, fine lavori.</p></a></li>
+      <li><a href="#preventivo" data-service="Sanatoria"><h3>Sanatorie</h3><p>Dalla verifica preliminare al deposito in Comune.</p></a></li>
+      <li><a href="#preventivo" data-service="Catasto"><h3>Catasto</h3><p>Accatastamenti, variazioni, frazionamenti, volture.</p></a></li>
+      <li><a href="#preventivo" data-service="Regolarità edilizia"><h3>Relazione di regolarità</h3><p>Per arrivare al rogito sapendo cosa sistemare.</p></a></li>
+      <li><a href="#preventivo" data-service="APE"><h3>Certificazione energetica</h3><p>APE da 130 €, con sopralluogo in tutto il Veneto.</p></a></li>
+      <li><a href="#preventivo" data-service="Perizia"><h3>Perizie di stima e danni</h3><p>Anche come consulenze tecniche per i Tribunali.</p></a></li>
+      <li><a href="#preventivo" data-service="Progettazione e lavori"><h3>Progetto e direzione lavori</h3><p>Nuove costruzioni, ristrutturazioni, restauri.</p></a></li>
+      <li><a href="#preventivo" data-service="Topografia"><h3>Topografia e CAD</h3><p>Rilievi, confini, tracciamenti, tavole tecniche.</p></a></li>
+      <li><a href="#preventivo" data-service="Condominio"><h3>Condomini</h3><p>Amministrazione e tabelle millesimali.</p></a></li>
+    </ul>
+  </div></section>
+
+  <section class="solid field" id="cantieri" data-tone="light"><div class="wrap">
+    <figure class="f1"><img src="img/stazione.webp" width="1200" height="1600" loading="lazy" alt="Stazione totale gialla puntata su uno scavo di fondazione"><figcaption>Stazione totale su uno scavo, Via del Commissario</figcaption></figure>
+    <div class="f-text"><h2>Il modello finisce qui. Il lavoro si fa in cantiere.</h2><p>Rilievi e controlli sul campo in tutto il Nord-Est, e fino a Milano.</p></div>
+    <figure class="f2"><img src="img/acciaio.webp" width="1800" height="1350" loading="lazy" alt="Grande struttura in acciaio su carrelli sotto una gru a portale, al tramonto"><figcaption>Controllo di strutture in acciaio, San Giorgio</figcaption></figure>
+    <figure class="f3"><img src="img/gps.webp" width="1200" height="1600" loading="lazy" alt="Tecnico con casco e gilet arancione rileva una tubazione con antenna GPS su palina"><figcaption>Rilievo GPS di una condotta, Due Carrare</figcaption></figure>
+    <figure class="f4"><img src="img/fondazione.webp" width="1800" height="1350" loading="lazy" alt="Operai sulle armature di una platea di fondazione"><figcaption>Armature di fondazione, Via del Commissario</figcaption></figure>
+  </div></section>
+
+  <section class="solid steps4" data-tone="light"><div class="wrap">
+    <h2>Quattro passi, nessuna sorpresa.</h2>
+    <ol>
+      <li><h3>Ci contatti</h3><p>Telefono, WhatsApp o email. Rispondiamo entro 24 ore, senza impegno.</p></li>
+      <li><h3>Sopralluogo e preventivo</h3><p>Veniamo a vedere e ti diamo un preventivo chiaro.</p></li>
+      <li><h3>Pratica e anteprima</h3><p>Prepariamo la pratica e te la mostriamo prima della consegna.</p></li>
+      <li><h3>Consegna</h3><p>Ricevi il lavoro finito. Dove serve lo depositiamo noi.</p></li>
+    </ol>
+  </div></section>
+
+  <section class="solid studio" id="studio" data-tone="dark"><div class="wrap">
+    <h2>Una firma, una persona.</h2>
+    <div>
+      <p class="say">Gabriele Giannetta, geometra iscritto all’Albo di Padova dal 2008 al n.&nbsp;4420. Segue di persona ogni pratica, con un team tecnico giovane e affiatato, per privati, imprese ed enti pubblici.</p>
+      <dl>
+        <div><dt>Certificatore energetico</dt><dd>80 ore, DPR 75/2013</dd></div>
+        <div><dt>Energy Manager</dt><dd>30 ore</dd></div>
+        <div><dt>Valutazione immobiliare</dt><dd>20 ore</dd></div>
+        <div><dt>Riqualificazione energetica</dt><dd>15 ore</dd></div>
+      </dl>
+    </div>
+  </div></section>
+
+  <section class="solid voices" data-tone="light"><div class="wrap">
+    <h2 class="vh">Recensioni</h2>
+    <blockquote class="lead-q"><p>«Geometra giovane e molto disponibile mi ha risolto un paio di problemi con grande perizia.»</p><footer>Vincenzo</footer></blockquote>
+    <div class="more-q">
+      <blockquote><p>«Geometra molto professionale e gentile.»</p><footer>Andrea</footer></blockquote>
+      <blockquote><p>«Gentili e professionali.»</p><footer>Elisa</footer></blockquote>
+      <blockquote><p>«Professionale e disponibile.»</p><footer>Stefano</footer></blockquote>
+      <a class="go" href="https://maps.app.goo.gl/ixjLrS8yDQGxY7By5" target="_blank" rel="noopener">Leggile su Google</a>
+    </div>
+  </div></section>
+
+  <section class="solid faq" id="domande" data-tone="light" aria-labelledby="faq-h"><div class="wrap">
+    <h2 id="faq-h">Domande che ci fanno spesso</h2>
+    <div>
+      <details><summary>La richiesta mi impegna?</summary><p>No, il primo contatto è senza impegno.</p></details>
+      <details><summary>Quanto costa un APE?</summary><p>Da 130 €. È pronta in media in 2 giorni lavorativi dal sopralluogo.</p></details>
+      <details><summary>Come si stabiliscono costi e tempi?</summary><p>Con un incarico scritto, prima di iniziare.</p></details>
+      <details><summary>Devo cercare altri professionisti?</summary><p>No. Se servono ingegneri, architetti, geologi o legali li coinvolgiamo noi.</p></details>
+      <details><summary>In quali zone lavorate?</summary><p>Padova, provincia e Nord-Est. Per l’APE tutto il Veneto.</p></details>
+      <details><summary>Posso venire in studio?</summary><p>Su appuntamento, dal lunedì al venerdì, dalle 9 alle 13 e dalle 15 alle 19.</p></details>
+    </div>
+  </div></section>
+
+  <section class="contact" id="preventivo" data-tone="dark"><div class="wrap">
+    <form novalidate>
+      <h2>Raccontaci la tua casa.</h2>
+      <p>Ti rispondiamo entro 24 ore.</p>
+      <label>Di cosa hai bisogno
+        <select name="servizio"><option>Pratica edilizia</option><option>Sanatoria</option><option>Catasto</option><option>Regolarità edilizia</option><option>APE</option><option>Perizia</option><option>Progettazione e lavori</option><option>Topografia</option><option>Condominio</option><option>Altro</option></select></label>
+      <div class="two">
+        <label>Nome e cognome<input name="nome" autocomplete="name" required aria-invalid="false" data-error="e1"><span class="err" id="e1" hidden>Scrivi il tuo nome.</span></label>
+        <label>Telefono o email<input name="contatto" required aria-invalid="false" data-error="e2"><span class="err" id="e2" hidden>Scrivi un telefono o un’email validi.</span></label>
+      </div>
+      <label>Dove si trova l’immobile e per quando ti serve<textarea name="messaggio" rows="3" required aria-invalid="false" data-error="e3"></textarea><span class="err" id="e3" hidden>Indica la zona e le eventuali scadenze.</span></label>
+      <label class="check"><input type="checkbox" name="privacy" required aria-invalid="false" data-error="e4"><span>Ho letto l’<a href="privacy.html" target="_blank">informativa privacy</a></span></label>
+      <span class="err" id="e4" hidden>Spunta la casella per continuare.</span>
+      <div class="actions"><button class="btn big" type="submit" value="email">Richiedi un preventivo</button><button class="btn big line" type="submit" value="whatsapp">Invia su WhatsApp</button></div>
+      <p class="hint">Si apre la tua app con il messaggio già scritto: parte quando lo invii tu.</p>
+      <p class="status" role="status"></p>
+    </form>
+  </div>
+  <footer class="foot"><div class="wrap">
+    <address><a href="tel:+393494520171">349 452 0171</a><a href="mailto:info@studiogiannetta.com">info@studiogiannetta.com</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Via+Leonardo+Eulero+2%2C+35143+Padova" target="_blank" rel="noopener">Via Leonardo Eulero 2, 35143 Padova</a></address>
+    <p>Studio Geometra Giannetta, P.IVA 04209140286 <a href="privacy.html">Privacy</a></p>
+  </div></footer>
+  </section>
+</main>
+</body>
+</html>

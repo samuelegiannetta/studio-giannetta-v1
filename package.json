@@ -1,0 +1,7 @@
+{
+  "name": "studio-giannetta",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && esbuild src/main.js src/dito.js --bundle --splitting --format=esm --minify --target=es2022 --outdir=dist" },
+  "devDependencies": { "esbuild": "^0.28.2", "three": "^0.186.0" }
+}
