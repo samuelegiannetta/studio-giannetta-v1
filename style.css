@@ -67,7 +67,7 @@ p { text-wrap: pretty; }
 main { position: relative; z-index: 10; }
 #casa { cursor: grab; touch-action: pan-y; }
 .dragging #casa { cursor: grabbing; user-select: none; }
-.step { height: 165svh; padding-inline: var(--pad); }
+.step { height: 115svh; padding-inline: var(--pad); }
 .step.dark { color: var(--white); } .step.light { color: var(--ink); }
 .copy { position: sticky; top: 0; min-height: 100svh; width: min(35rem, 41vw); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-block: 96px 60px; cursor: auto; }
 .hero .copy { width: min(46rem, 50vw); }
@@ -232,7 +232,7 @@ article table { width: 100%; border-collapse: collapse; } article :is(th, td) { 
   .copy, .hero .copy, .flip .copy { width: 100%; max-width: 40rem; min-height: 0; padding-block: 92px 0; margin-left: 0; }
   .copy > p, [role=tabpanel] { font-size: 1.0625rem; } .copy h2 + p, .copy h2 + div, .hero .lead { margin-top: 16px; }
   .copy .go { margin-top: 12px; } .actions { margin-top: 24px; } .copy > .does { margin-top: 12px; } .key { margin-top: 16px; }
-  .step { height: 155svh; }
+  .step { height: 114svh; }
   .poster { inset: auto 0 0; height: 48%; object-position: 72% 50%; mask-image: linear-gradient(transparent, #000 30%); }
   .poster { object-position: 72% 50%; }
   [role=tab] { padding: 0 13px; } [role=tabpanel] { margin-top: 14px; } .pick { min-height: 0; }

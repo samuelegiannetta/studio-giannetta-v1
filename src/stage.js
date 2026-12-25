@@ -122,7 +122,7 @@ export function initStage({ canvas, getView, labels, onReady }) {
   }
 
   function mixState() {                                          // il primo passaggio parte subito, gli altri con dolcezza
-    const i = clamp(Math.floor(p), 0, V.length - 2), q = clamp(p - i, 0, 1), f = i ? smooth(q) : 1 - (1 - q) * (1 - q), a = V[i], b = V[i + 1];
+    const i = clamp(Math.floor(p), 0, V.length - 2), q = clamp(p - i, 0, 1), f = i ? .45 * q + .55 * q * q * (3 - 2 * q) : 1 - (1 - q) * (1 - q), a = V[i], b = V[i + 1];
     s.at = { i, f };
     for (const k of NUM) s[k] = lerp(a[k], b[k], f);
     s.t.set(lerp(a.t[0], b.t[0], f), lerp(a.t[1], b.t[1], f), lerp(a.t[2], b.t[2], f));
