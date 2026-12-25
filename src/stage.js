@@ -11,17 +11,22 @@ const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
 /* az/el/d: camera attorno al bersaglio t. ox/oy: dove cade il soggetto nel riquadro (schermo largo). my: in una finestra alta e stretta sul computer; su telefono e tablet decide place(). */
 const base = { split: 20, pts: 0, roof: 0, roofVis: 1, up: 0, ver: 1, verRed: 0, dem: 0, thermal: 0, contour: 1, parcel: 0, laser: 0, night: 0, around: 0, tools: 1, sun: 1, reach: 44, md: 1.5, my: .265 };
+const FULL = { md: 1.6, az: 33, el: 13, d: 40, t: [1.6, 3.7, 0], ox: .2, oy: .03, bg: 0xffffff, ground: 0xf0f4f2, line: 0xb4c8be, tools: 0 };
+/* 0 casa completa, 1 presentazione (la casa non c'è, al suo posto la foto), 2 metà casa e metà rilievo, 3 punti, 4 pianta, 5 sanatoria, 6 titoli edilizi, 7 energia, 8 chiusura */
+const HALF = 2, TITLES = 6, END = 8;
 const V = [
-  { az: 33, el: 13, d: 38, t: [.6, 3.7, 0], ox: .2, oy: .03, split: .7, pts: 1, laser: 1, bg: 0x1f5443, ground: 0x2b6652, line: 0x6fb096 },
-  { az: 33, el: 7, d: 38, t: [1.4, 3.4, 0], ox: .21, oy: .03, split: -14, pts: 1, laser: 1, bg: 0x1a4a3b, ground: 0x245c4a, line: 0x83c4aa, md: 1.5 },
-  { az: 0, el: 80, d: 58, t: [2.5, 0, 0], ox: .19, oy: 0, contour: 0, parcel: 1, roofVis: 0, around: 1, bg: 0xd3e2d8, ground: 0xdeeae2, line: 0xa9c3b5, tools: 0, reach: 70, md: 1.3 },
+  FULL,
+  { ...FULL, split: -8 },
+  { az: 33, el: 13, d: 38, t: [.6, 3.7, 0], ox: .2, oy: .03, split: .7, pts: 1, laser: 1, bg: 0xffffff, ground: 0xf0f4f2, line: 0xb4c8be },
+  { az: 33, el: 7, d: 38, t: [1.4, 3.4, 0], ox: .21, oy: .03, split: -14, pts: 1, laser: 1, bg: 0xffffff, ground: 0xf0f4f2, line: 0xa9c1b5, md: 1.5 },
+  { az: 0, el: 80, d: 58, t: [2.5, 0, 0], ox: .19, oy: 0, contour: 0, parcel: 1, roofVis: 0, around: 1, bg: 0xffffff, ground: 0xf5f7f6, line: 0xc3d2ca, tools: 0, reach: 70, md: 1.3 },
   { az: 38, el: 20, d: 49, t: [1.7, 3.2, 0], ox: -.2, oy: .01, verRed: 1, dem: .86, bg: 0xccd8dc, ground: 0xdae3e6, line: 0xb0c2c8, tools: 0 },
   { az: 36, el: 21, d: 54, t: [2.6, 3.4, 0], ox: .19, oy: .02, bg: 0xb9d3da, ground: 0xc9dee3, line: 0x98b9c1, tools: 0 },
   { az: 26, el: 12, d: 45, t: [1.9, 3.9, 0], ox: -.21, oy: .02, thermal: 1, contour: .5, bg: 0x0e1b33, ground: 0x142541, line: 0x3c5c86, sun: .55, tools: 0 },
-  { az: 26, el: 9, d: 48, t: [1.9, 3.7, 0], ox: -.225, oy: -.02, night: 1, contour: .5, bg: 0x0f2f26, ground: 0x174033, line: 0x3f7d66, sun: .2, tools: 0, my: -.14 },
+  { az: 26, el: 9, d: 48, t: [1.9, 3.7, 0], ox: -.225, oy: -.02, contour: .7, bg: 0xffffff, ground: 0xf0f4f2, line: 0xb4c8be, sun: .78, tools: 0, my: -.14 },
 ].map((v) => ({ ...base, ...v, c: { bg: new THREE.Color(v.bg), ground: new THREE.Color(v.ground), line: new THREE.Color(v.line) } }));
 const NUM = Object.keys(base).concat("az", "el", "d", "ox", "oy");
-export const TONES = ["dark", "dark", "light", "light", "light", "dark", "dark"];
+export const TONES = ["light", "light", "light", "light", "light", "light", "light", "dark", "light"];
 
 export function initStage({ canvas, getView, labels, onReady }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -81,7 +86,7 @@ export function initStage({ canvas, getView, labels, onReady }) {
      Ogni vista ha un punto d'arrivo fisso, solve(); tra due viste place() ci va in linea diretta, senza rimbalzi. */
   const copies = [...document.querySelectorAll(".step .copy")], closing = document.querySelector("#preventivo"), probe = new THREE.PerspectiveCamera(), spots = [], aim = new THREE.Vector3(), aimLabel = new THREE.Vector3(), heart = new THREE.Vector3(0, 3.3, 0);
   let under = [], closeH = 0;
-  const measure = () => { under = copies.map((e) => e.offsetHeight); under.push(76); closeH = parseFloat(getComputedStyle(closing).paddingTop); };
+  const measure = () => { under = copies.map((e) => e.offsetHeight); under[1] = under[0]; under.push(76); closeH = parseFloat(getComputedStyle(closing).paddingTop); };
   const ro = new ResizeObserver(measure); copies.forEach((e) => ro.observe(e)); ro.observe(closing); measure();
   const spot = (n, x, y, z) => (spots[n] ||= new THREE.Vector3()).set(x, y, z);
   const far = (d, md, nn) => d * md * clamp(.62 / (w / h), .9, 1.35) * (1 + nn * .34);
@@ -103,16 +108,16 @@ export function initStage({ canvas, getView, labels, onReady }) {
     probe.position.set(at.x + D * Math.sin(az) * Math.cos(el), at.y + D * Math.sin(el), at.z + D * Math.cos(az) * Math.cos(el)); probe.lookAt(at); probe.updateMatrixWorld();
   }
   function solve(j, k) {
-    const v = V[j], x = j === 4 ? ex : { up: 0, roof: 0, neu: 0 }, o = { az: v.az, el: v.el, up: x.up, lift: x.roof, sil: v.roofVis, parcel: v.parcel, dem: v.dem, nn: x.neu };
-    const at = aimAt(aim, tmp.set(...v.t), x.up, x.neu), D = far(v.d, v.md, x.neu), free = Math.max(90, (j === 6 ? closeH : innerHeight) - under[j] - 40);
+    const v = V[j], x = j === TITLES ? ex : { up: 0, roof: 0, neu: 0 }, o = { az: v.az, el: v.el, up: x.up, lift: x.roof, sil: v.roofVis, parcel: v.parcel, dem: v.dem, nn: x.neu };
+    const at = aimAt(aim, tmp.set(...v.t), x.up, x.neu), D = far(v.d, v.md, x.neu), free = Math.max(90, (j === END ? closeH : innerHeight) - under[j] - 40);
     let room = 1, tip = 0, mid = 0, slack = 0;
     for (let r = 0; r < 3; r++) {
       const [y0, y1] = outline(o, D * room, at); tip = 0; mid = yOf(heart) - y0;                                        // tip: quanto le etichette sporgono sopra la casa
-      for (const l of labels) if (l.view === j && (!l.title || l.title === title)) { tmp.set(...l.at); if (l.lift) tmp.y += x.up; tip = Math.max(tip, y0 - yOf(aimLabel.copy(tmp)) + 64); }
+      for (const l of labels) if (l.view === j && l.el.offsetParent && (!l.title || l.title === title)) { tmp.set(...l.at); if (l.lift) tmp.y += x.up; tip = Math.max(tip, y0 - yOf(aimLabel.copy(tmp)) + 64); }
       slack = Math.max(0, free - (y1 - y0 + tip));                                               // spazio che avanza: quasi tutto sotto la casa, dove sta la barra del browser
       const next = clamp(room * (y1 - y0 + tip) / free, 1, 1.6); if (r === 2 || Math.abs(next - room) < .004) break; room = next;
     }
-    const g = { room, y: under[j] + 22 + tip + mid + (j === 6 ? 0 : slack * .1) }, was = goals[j];
+    const g = { room, y: under[j] + 22 + tip + mid + (j === END ? 0 : slack * .1) }, was = goals[j];
     return (goals[j] = was ? { room: lerp(was.room, room, k), y: lerp(was.y, g.y, k) } : g);  // cambiando scheda ci si sposta con calma
   }
   function place(d, k) {
@@ -121,16 +126,22 @@ export function initStage({ canvas, getView, labels, onReady }) {
     return { d: D, oy: (lerp(A.y, B.y, f) - yOf(heart)) / h };
   }
 
-  function mixState() {                                          // il primo passaggio parte subito, gli altri con dolcezza
-    const i = clamp(Math.floor(p), 0, V.length - 2), q = clamp(p - i, 0, 1), f = i ? .45 * q + .55 * q * q * (3 - 2 * q) : 1 - (1 - q) * (1 - q), a = V[i], b = V[i + 1];
+  function mixState() {
+    const i = clamp(Math.floor(p), 0, V.length - 2), q = clamp(p - i, 0, 1), f = i !== HALF ? .45 * q + .55 * q * q * (3 - 2 * q) : 1 - (1 - q) * (1 - q), a = V[i], b = V[i + 1];
     s.at = { i, f };
     for (const k of NUM) s[k] = lerp(a[k], b[k], f);
     s.t.set(lerp(a.t[0], b.t[0], f), lerp(a.t[1], b.t[1], f), lerp(a.t[2], b.t[2], f));
     for (const k of ["bg", "ground", "line"]) s[k].copy(a.c[k]).lerp(b.c[k], f);
     // dai punti alla pianta il tetto non c'è mai; torna solo quando la camera è già scesa
-    if (i === 0) s.split = q < .85 ? lerp(a.split, -7.6, q / .85) : lerp(-7.6, b.split, (q - .85) / .15);   // la casa diventa punti un po' a ogni scroll
-    if (i === 1) s.roofVis = f > .001 ? 0 : 1; else if (i === 2) s.roofVis = clamp((f - .4) / .55, 0, 1);
-    s.titles = clamp(1 - Math.abs(p - 4) * 1.6, 0, 1);
+    s.rise = s.grow = 1;
+    if (i === 0) { s.split = lerp(9, -8, clamp(q / .62, 0, 1)); s.grow = 1 - smooth(clamp((q - .15) / .45, 0, 1)); }                                       // la casa completa si dissolve e lascia il posto alla foto
+    if (i === 1) {                                                                                  // via la foto: prima arrivano i punti e gli strumenti, poi metà casa si costruisce
+      s.pts = clamp((q - .32) / .3, 0, 1); s.split = lerp(-8, b.split, clamp((q - .5) / .5, 0, 1));
+      s.rise = s.grow = smooth(clamp((q - .32) / .45, 0, 1)); s.tools = q > .32 ? 1 : 0; s.laser = clamp((q - .8) / .2, 0, 1);
+    }
+    if (i === HALF) s.split = q < .85 ? lerp(a.split, -7.6, q / .85) : lerp(-7.6, b.split, (q - .85) / .15);   // poi diventa punti, un po' a ogni scroll
+    if (i === 3) s.roofVis = f > .001 ? 0 : 1; else if (i === 4) s.roofVis = clamp((f - .4) / .55, 0, 1);
+    s.titles = clamp(1 - Math.abs(p - TITLES) * 1.6, 0, 1);
   }
 
   function apply(dt, t) {
@@ -165,7 +176,8 @@ export function initStage({ canvas, getView, labels, onReady }) {
 
     parcels.u.uP.value = s.parcel * 1.02; parcels.group.visible = s.parcel > .01; parcels.group.children.forEach((c, i) => { c.visible = !i || w / h > .9; });
     around.far.visible = s.around > .02 && w / h > .9; around.far.scale.y = Math.max(.01, s.around); around.plaster.color.copy(cPlasterAround).lerp(s.ground, .5); around.leaf.color.copy(s.ground).lerp(cPart.set(0x3f8468), .6 * day);
-    tools.visible = s.tools > .3;
+    for (const o of around.group.children) if (o !== around.far) { o.visible = s.grow > .01; o.position.y = (s.grow - 1) * 9; }   // gli alberi vicini vanno e vengono con la casa
+    tools.visible = s.tools > .3; tools.position.y = (s.rise - 1) * 6;                              // salgono dal terreno
 
     // raggio della stazione: spazzola la facciata
     const L = s.laser * s.tools; beam.visible = dot.visible = L > .02;
@@ -187,12 +199,12 @@ export function initStage({ canvas, getView, labels, onReady }) {
     const fit = tall && PHONE.matches ? place(d, k) : null; if (fit) d = fit.d;
     camera.position.set(target.x + d * Math.sin(az) * Math.cos(el), target.y + d * Math.sin(el), target.z + d * Math.cos(az) * Math.cos(el));
     camera.lookAt(target);
-    const ox = tall ? 0 : s.ox * (mid ? .9 : 1), oy = fit ? fit.oy : tall ? s.my : s.oy;
+    const ox = tall ? 0 : s.ox * (mid ? .9 : 1) + s.parcel * clamp((1280 - w) / 1280, 0, .3) * .42, oy = fit ? fit.oy : tall ? s.my : s.oy;
     camera.setViewOffset(w, h, -ox * w, -oy * h, w, h);
     camera.updateMatrixWorld();
 
     // ombre: si ricalcolano solo quando qualcosa si muove davvero
-    const key = [s.split, H.roof.position.y, H.levels[1].position.y, s.roofVis, nn, s.around].map((v) => v.toFixed(2)).join();
+    const key = [s.split, H.roof.position.y, H.levels[1].position.y, s.roofVis, nn, s.around, s.grow].map((v) => v.toFixed(2)).join();
     if (key !== shadowKey) { shadowKey = key; renderer.shadowMap.needsUpdate = true; }
 
     for (const l of labels) {

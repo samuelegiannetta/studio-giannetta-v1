@@ -1,14 +1,14 @@
 import "./dito.js";
 const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const story = $("#casa"), steps = $$(".step", story), copies = steps.map((s) => $(".copy", s)), closing = $("#preventivo"), nav = $(".nav");
+const story = $("#casa"), steps = $$(".step", story), copies = steps.map((s) => $(".copy", s)), figures = steps.map((s) => $("figure", s)), closing = $("#preventivo"), nav = $(".nav");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const TONE = ["dark", "dark", "light", "light", "light", "dark"];
+const TONE = ["light", "light", "light", "light", "light", "light", "light", "dark"];
 
 /* Posizione nella storia: ogni tappa resta ferma finché il testo è agganciato, poi si passa alla successiva. */
 function getView() {
   const vh = innerHeight, c = closing.getBoundingClientRect();
-  if (story.getBoundingClientRect().bottom < 0) return c.top < vh && c.bottom > 0 ? 6 : null;
+  if (story.getBoundingClientRect().bottom < 0) return c.top < vh && c.bottom > 0 ? steps.length : null;
   let v = 0;
   for (let i = 1; i < steps.length; i++) v += clamp(1 - steps[i].getBoundingClientRect().top / vh, 0, 1);
   return v;
@@ -18,14 +18,17 @@ function onScroll() {
   const vh = innerHeight, v = getView(), flat = document.body.classList.contains("no3d");
   steps.forEach((s, i) => {
     const r = s.getBoundingClientRect(), inn = i ? clamp((vh * .42 - r.top) / (vh * .3), 0, 1) : 1, out = clamp((r.bottom - vh * .55) / (vh * .3), 0, 1), a = flat ? 1 : Math.min(inn, out);
-    const t = flat ? 0 : copies[i].getBoundingClientRect().top;                    // il testo che esce svanisce prima di passare sotto il logo
-    copies[i].style.maskImage = t < 0 && t > -vh ? `linear-gradient(transparent ${60 - t}px, #000 ${92 - t}px)` : "";
-    copies[i].style.opacity = a.toFixed(3); copies[i].inert = a < .25;
+    for (const e of [copies[i], figures[i]]) if (e) {
+      const t = flat ? 0 : e.getBoundingClientRect().top;                          // ciò che esce svanisce prima di passare sotto il logo
+      e.style.maskImage = t < 0 && t > -vh ? `linear-gradient(transparent ${72 - t}px, #000 ${98 - t}px)` : "";
+      e.style.opacity = a.toFixed(3);
+    }
+    copies[i].inert = a < .25;
   });
-  const probe = $$("[data-tone]").find((e) => { const r = e.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; });
-  nav.style.backgroundColor = !probe || probe === story ? "transparent" : probe === closing ? "#0f2f26" : getComputedStyle(probe).backgroundColor;
-  if (flat && probe === story && scrollY > vh * .8) nav.style.backgroundColor = "#0f2f26";
-  nav.dataset.on = flat && probe === story ? "dark" : probe === story ? TONE[Math.round(v ?? 0)] : probe?.dataset.tone || "light";
+  const probe = $$("[data-tone]").filter((e) => { const r = e.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; }).at(-1);   // la più interna
+  nav.style.backgroundColor = !probe || probe === story ? "transparent" : probe === closing ? "#ffffff" : getComputedStyle(probe).backgroundColor;
+  if (flat && probe === story && scrollY > vh * .8) nav.style.backgroundColor = "#ffffff";
+  nav.dataset.on = flat && probe === story ? "light" : probe === story ? TONE[Math.round(v ?? 0)] : probe?.dataset.tone || "light";
 }
 let q = false;
 addEventListener("scroll", () => { if (!q) { q = true; requestAnimationFrame(() => { q = false; onScroll(); }); } }, { passive: true });
@@ -57,6 +60,11 @@ const CLS = ["A4", "A3", "A2", "A1", "B", "C", "D", "E", "F", "G"], range = $("#
 const setCls = () => { out.textContent = CLS[range.value]; range.setAttribute("aria-valuetext", "Classe " + CLS[range.value]); stage?.setClass(+range.value / 9); };
 range.addEventListener("input", setCls); setCls();
 boot();
+
+/* --- i link ai servizi aprono la riga corrispondente --- */
+const openRow = (h) => { const d = h.startsWith("#s-") && $(h); if (d) d.open = true; };
+$$('a[href^="#s-"]').forEach((a) => a.addEventListener("click", () => openRow(a.hash)));
+openRow(location.hash);
 
 /* --- modulo --- */
 const form = $("form"), status = $(".status"), sel = form.elements.servizio;

@@ -235,7 +235,7 @@ export function buildCloud(h, count, dpr) {
   g.setAttribute("aR", new THREE.Float32BufferAttribute(rnd, 1));
   const material = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { uTime: U.uTime, uSplit: U.uSplit, uDir: { value: splitDir }, uSize: { value: 92 * dpr }, uOpacity: { value: 1 }, uIntro: { value: 0 }, uFrom: { value: new THREE.Vector3() }, uA: { value: new THREE.Color(0xe9fff2) }, uB: { value: new THREE.Color(0xffcf3a) } },
+    uniforms: { uTime: U.uTime, uSplit: U.uSplit, uDir: { value: splitDir }, uSize: { value: 92 * dpr }, uOpacity: { value: 1 }, uIntro: { value: 0 }, uFrom: { value: new THREE.Vector3() }, uA: { value: new THREE.Color(0x1f5443) }, uB: { value: new THREE.Color(0xe0562f) } },
     vertexShader: /* glsl */ `
       attribute float aR; uniform float uTime, uSplit, uSize, uIntro; uniform vec3 uFrom, uDir; varying float vA, vB;
       void main(){
