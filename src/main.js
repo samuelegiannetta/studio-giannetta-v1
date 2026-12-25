@@ -18,6 +18,8 @@ function onScroll() {
   const vh = innerHeight, v = getView(), flat = document.body.classList.contains("no3d");
   steps.forEach((s, i) => {
     const r = s.getBoundingClientRect(), inn = i ? clamp((vh * .42 - r.top) / (vh * .3), 0, 1) : 1, out = clamp((r.bottom - vh * .55) / (vh * .3), 0, 1), a = flat ? 1 : Math.min(inn, out);
+    const t = flat ? 0 : copies[i].getBoundingClientRect().top;                    // il testo che esce svanisce prima di passare sotto il logo
+    copies[i].style.maskImage = t < 0 && t > -vh ? `linear-gradient(transparent ${60 - t}px, #000 ${92 - t}px)` : "";
     copies[i].style.opacity = a.toFixed(3); copies[i].inert = a < .25;
   });
   const probe = $$("[data-tone]").find((e) => { const r = e.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; });

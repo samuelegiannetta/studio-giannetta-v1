@@ -109,10 +109,10 @@ export function initStage({ canvas, getView, labels, onReady }) {
     for (let r = 0; r < 3; r++) {
       const [y0, y1] = outline(o, D * room, at); tip = 0; mid = yOf(heart) - y0;                                        // tip: quanto le etichette sporgono sopra la casa
       for (const l of labels) if (l.view === j && (!l.title || l.title === title)) { tmp.set(...l.at); if (l.lift) tmp.y += x.up; tip = Math.max(tip, y0 - yOf(aimLabel.copy(tmp)) + 64); }
-      slack = Math.max(0, free - (y1 - y0 + tip));                                               // spazio che avanza: quasi metà sopra la casa, il resto sotto
+      slack = Math.max(0, free - (y1 - y0 + tip));                                               // spazio che avanza: quasi tutto sotto la casa, dove sta la barra del browser
       const next = clamp(room * (y1 - y0 + tip) / free, 1, 1.6); if (r === 2 || Math.abs(next - room) < .004) break; room = next;
     }
-    const g = { room, y: under[j] + 22 + tip + mid + (j === 6 ? 0 : slack * .45) }, was = goals[j];
+    const g = { room, y: under[j] + 22 + tip + mid + (j === 6 ? 0 : slack * .1) }, was = goals[j];
     return (goals[j] = was ? { room: lerp(was.room, room, k), y: lerp(was.y, g.y, k) } : g);  // cambiando scheda ci si sposta con calma
   }
   function place(d, k) {
@@ -121,13 +121,14 @@ export function initStage({ canvas, getView, labels, onReady }) {
     return { d: D, oy: (lerp(A.y, B.y, f) - yOf(heart)) / h };
   }
 
-  function mixState() {
-    const i = clamp(Math.floor(p), 0, V.length - 2), f = smooth(clamp(p - i, 0, 1)), a = V[i], b = V[i + 1];
+  function mixState() {                                          // il primo passaggio parte subito, gli altri con dolcezza
+    const i = clamp(Math.floor(p), 0, V.length - 2), q = clamp(p - i, 0, 1), f = i ? smooth(q) : 1 - (1 - q) * (1 - q), a = V[i], b = V[i + 1];
     s.at = { i, f };
     for (const k of NUM) s[k] = lerp(a[k], b[k], f);
     s.t.set(lerp(a.t[0], b.t[0], f), lerp(a.t[1], b.t[1], f), lerp(a.t[2], b.t[2], f));
     for (const k of ["bg", "ground", "line"]) s[k].copy(a.c[k]).lerp(b.c[k], f);
     // dai punti alla pianta il tetto non c'è mai; torna solo quando la camera è già scesa
+    if (i === 0) s.split = q < .85 ? lerp(a.split, -7.6, q / .85) : lerp(-7.6, b.split, (q - .85) / .15);   // la casa diventa punti un po' a ogni scroll
     if (i === 1) s.roofVis = f > .001 ? 0 : 1; else if (i === 2) s.roofVis = clamp((f - .4) / .55, 0, 1);
     s.titles = clamp(1 - Math.abs(p - 4) * 1.6, 0, 1);
   }
